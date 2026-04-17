@@ -292,7 +292,7 @@ class SetReview:
 @cli.command()
 @click.option("--set-review", required=True, type=click.Path())
 @click.option("--set-code", required=True)
-@click.option("--spg-code")
+@click.option("--spg-code", multiple=True, help="bonus sheet, special guests, mystical archive")
 @click.option("--output", default="-", type=click.File("w"))
 def cheatsheet(set_review, set_code, output, spg_code=None):
     if set_review.endswith("csv"):
@@ -303,7 +303,7 @@ def cheatsheet(set_review, set_code, output, spg_code=None):
         print("unknown review format")
         return
 
-    cards = Scry().get_set_cards(set_code, spg_code)
+    cards = Scry().get_set_cards(set_code, *spg_code)
     print("Reviewed in set %d" % len(reviews))
     print("Cards in set %d" % len(cards))
     named = {c.name.lower(): c for c in cards}
@@ -313,7 +313,7 @@ def cheatsheet(set_review, set_code, output, spg_code=None):
         if "//" in n:
             first_face = n.split("//")[0].strip()
             named[first_face] = named[n]
-
+            named.pop(n)
     not_found = []
     found = []
     reviewed = {c["name"]: c for c in reviews}
@@ -330,13 +330,12 @@ def cheatsheet(set_review, set_code, output, spg_code=None):
             if not found_typo:
                 not_found.append(card)
 
-    print(f"found: {len(found)} not_found: {len(not_found)}")
-    import pdb
-
-    pdb.set_trace()
+    #print(f"found: {len(found)} not_found: {len(not_found)}")
+    #import pdb; pdb.set_trace()
+    
     # debug print not found
-    for c in sorted(not_found, key=operator.itemgetter("name")):
-        print(repr(c["name"]))
+    #for c in sorted(not_found, key=operator.itemgetter("name")):
+    #    print(repr(c["name"]))
 
     for card_name in list(reviewed):
         card = reviewed[card_name]
